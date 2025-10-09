@@ -41,9 +41,12 @@ def divide(a: Number, b: Number) -> float:
     Raises:
         TypeError: if either argument is not numeric with message
             "Division requires numeric inputs".
+        ValueError: if dividing by zero with message "Cannot divide by zero".
     """
     if not isinstance(a, (int, float)) or not isinstance(b, (int, float)):
         raise TypeError("Division requires numeric inputs")
+    if b == 0:
+        raise ValueError("Cannot divide by zero")
     return a / b
 
 

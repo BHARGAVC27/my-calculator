@@ -1,54 +1,84 @@
 """
 Integration Tests - CLI + Calculator Working Together
 """
-import subprocess
-import sys
 import pytest
+from click.testing import CliRunner
+from src.cli import calculate
 
 class TestCLIIntegration:
 	"""Test CLI application integrating with calculator module"""
 
 	def run_cli(self, *args):
-		"""Helper method to run CLI and capture output"""
-		cmd = [sys.executable, '-m', 'src.cli'] + list(args)
-		result = subprocess.run(cmd, capture_output=True, text=True, cwd='.')
+		"""Helper method to run CLI and capture output using Click's test runner"""
+		runner = CliRunner()
+		result = runner.invoke(calculate, args)
 		return result
 
 	def test_cli_add_integration(self):
 		"""Test CLI can perform addition"""
 		result = self.run_cli('add', '5', '3')
-		assert result.returncode == 0
-		assert result.stdout.strip() == '8'
+		assert result.exit_code == 0
+		assert result.output.strip() == '8'
 
 	def test_cli_multiply_integration(self):
 		"""Test CLI can perform multiplication"""
 		result = self.run_cli('multiply', '4', '7')
-		assert result.returncode == 0
-		assert result.stdout.strip() == '28'
+		assert result.exit_code == 0
+		assert result.output.strip() == '28'
 
 	def test_cli_divide_integration(self):
 		"""Test CLI can perform division"""
 		result = self.run_cli('divide', '15', '3')
-		assert result.returncode == 0
-		assert result.stdout.strip() == '5'
+		assert result.exit_code == 0
+		assert result.output.strip() == '5'
 
 	def test_cli_sqrt_integration(self):
 		"""Test CLI can perform square root"""
 		result = self.run_cli('sqrt', '16')
-		assert result.returncode == 0
-		assert result.stdout.strip() == '4'
+		assert result.exit_code == 0
+		assert result.output.strip() == '4'
 
 	def test_cli_error_handling_integration(self):
 		"""Test CLI properly handles calculator errors"""
 		result = self.run_cli('divide', '10', '0')
-		assert result.returncode == 1
-		assert 'Cannot divide by zero' in result.stdout
+		assert result.exit_code == 1
+		assert 'Cannot divide by zero' in result.output
 
 	def test_cli_invalid_operation_integration(self):
 		"""Test CLI handles invalid operations"""
 		result = self.run_cli('invalid', '1', '2')
-		assert result.returncode == 1
-		assert 'Unknown operation' in result.stdout
+		assert result.exit_code == 1
+		assert 'Unknown operation' in result.output
+
+	def test_cli_missing_operand_integration(self):
+		"""Test CLI handles missing second operand for two-operand operations"""
+		result = self.run_cli('add', '5')
+		assert result.exit_code == 1
+		assert "Operation 'add' requires two numbers" in result.output
+
+	def test_cli_power_integration(self):
+		"""Test CLI can perform power operations"""
+		result = self.run_cli('power', '2', '3')
+		assert result.exit_code == 0
+		assert result.output.strip() == '8'
+
+	def test_cli_subtract_integration(self):
+		"""Test CLI can perform subtraction"""
+		result = self.run_cli('subtract', '10', '3')
+		assert result.exit_code == 0
+		assert result.output.strip() == '7'
+
+	def test_cli_sqrt_negative_integration(self):
+		"""Test CLI handles square root of negative number"""
+		result = self.run_cli('sqrt', '--', '-4')
+		assert result.exit_code == 1
+		assert 'Cannot take square root of a negative number' in result.output
+
+	def test_cli_multiply_non_integer_result_integration(self):
+		"""Test CLI formats non-integer results properly"""
+		result = self.run_cli('divide', '10', '3')
+		assert result.exit_code == 0
+		assert result.output.strip() == '3.33'
 
 class TestCalculatorModuleIntegration:
 	"""Test calculator module functions work together"""
