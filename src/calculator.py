@@ -5,6 +5,7 @@ Public functions follow a simple contract:
 - Inputs: numeric (int or float) unless otherwise noted
 - Errors: TypeError for non-numeric inputs, ValueError for invalid domain
 """
+
 from __future__ import annotations
 
 from typing import Union

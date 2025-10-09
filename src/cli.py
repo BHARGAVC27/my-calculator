@@ -2,6 +2,7 @@
 Command Line Interface for Calculator
 Example: python src/cli.py add 5 3
 """
+
 from __future__ import annotations
 
 import sys
@@ -36,7 +37,9 @@ def calculate(operation: str, num1: float, num2: float | None = None) -> None:
 
         func, needs_two = entry
         if needs_two and num2 is None:
-            click.echo(f"Unexpected error: {operation.capitalize()} requires two numbers")
+            click.echo(
+                f"Unexpected error: {operation.capitalize()} requires two numbers"
+            )
             sys.exit(1)
 
         # Compute the result
