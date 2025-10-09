@@ -10,46 +10,34 @@ from typing import Callable
 import click
 
 try:  # Support running as script (python src/cli.py)
-    from calculator import add, subtract, multiply, divide, power
+    from calculator import add, subtract, multiply, divide, power, square_root
 except ImportError:  # Or as module (python -m src.cli)
-    from src.calculator import add, subtract, multiply, divide, power
+    from src.calculator import add, subtract, multiply, divide, power, square_root
 
 
 @click.command()
 @click.argument("operation")
 @click.argument("num1", type=float)
 @click.argument("num2", type=float, required=False)
-def calculate(operation: str, num1: float, num2: float | None = None) -> None:
+def calculate(operation, num1, num2=None):
     """Simple calculator CLI"""
     try:
-        operations: dict[str, tuple[Callable[..., float | int], bool]] = {
-            "add": (add, True),
-            "subtract": (subtract, True),
-            "multiply": (multiply, True),
-            "divide": (divide, True),
-            "power": (power, True),
-        }
-
-        entry = operations.get(operation)
-        if entry is None:
+        if operation == "add":
+            result = add(num1, num2)
+        elif operation == "subtract":
+            result = subtract(num1, num2)
+        elif operation == "multiply":
+            result = multiply(num1, num2)
+        elif operation == "divide":
+            result = divide(num1, num2)
+        elif operation == "power":
+            result = power(num1, num2)
+        elif operation == "square_root" or operation == "sqrt":
+            result = square_root(num1)
+        else:
             click.echo(f"Unknown operation: {operation}")
             sys.exit(1)
-
-        func, needs_two = entry
-        if needs_two and num2 is None:
-            click.echo(
-                f"Unexpected error: {operation.capitalize()} requires two numbers"
-            )
-            sys.exit(1)
-
-        # Compute the result
-        result = func(num1, num2) if needs_two else func(num1)
-
-        # Format result nicely
-        if isinstance(result, float) and result.is_integer():
-            click.echo(int(result))
-        else:
-            click.echo(f"{result:.2f}" if isinstance(result, float) else result)
+        click.echo(result)
     except ValueError as e:  # Domain errors (e.g., sqrt negative, etc.)
         click.echo(f"Error: {e}")
         sys.exit(1)
